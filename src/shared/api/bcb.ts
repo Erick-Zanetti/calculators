@@ -21,7 +21,7 @@ interface CacheEntry<T> {
   data: T;
 }
 
-const CACHE_PREFIX = "calculadoras.bcb.";
+const CACHE_PREFIX = "calculators.bcb.";
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
 function readCache<T>(key: string): T | null {

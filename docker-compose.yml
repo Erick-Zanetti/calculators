@@ -1,7 +1,7 @@
 services:
-  calculadoras:
+  calculators:
     build: .
-    container_name: calculadoras
+    container_name: calculators
     ports:
       - "3090:80"
     restart: unless-stopped

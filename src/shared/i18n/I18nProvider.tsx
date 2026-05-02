@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, translations } from "./locales";
 import type { Locale, Translations } from "./locales";
 
-const STORAGE_KEY = "calculadoras.locale";
+const STORAGE_KEY = "calculators.locale";
 
 interface I18nContextValue {
   locale: Locale;

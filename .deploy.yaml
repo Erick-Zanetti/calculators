@@ -1,0 +1,4 @@
+# VPS Deploy Configuration
+port: 3090
+description: "Financial calculators hub"
+icon: "mdi-calculator-variant"
