@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { MoneyInput } from "../../shared/components/MoneyInput";
 import { NumberInput } from "../../shared/components/NumberInput";
 import { Segmented } from "../../shared/components/Segmented";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import { ResultCards } from "./ResultCards";
 import { GrowthChart } from "./GrowthChart";
 import {

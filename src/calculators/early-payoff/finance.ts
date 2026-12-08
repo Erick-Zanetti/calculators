@@ -46,10 +46,7 @@ function projectInterest(
     interest += i;
     monthsRun = m + 1;
     lastPayment = pay;
-    if (b <= 1e-6) {
-      b = 0;
-      break;
-    }
+    if (b <= 1e-6) break;
   }
   const totalPayments = installment * Math.max(0, monthsRun - 1) + lastPayment;
   return {

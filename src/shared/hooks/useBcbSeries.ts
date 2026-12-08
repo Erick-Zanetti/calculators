@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchIpcaMonthly, fetchLatestSelicMeta } from "../api/bcb";
 import type { SgsPoint } from "../api/bcb";
 
-export type AsyncStatus = "idle" | "loading" | "success" | "error";
+export type AsyncStatus = "loading" | "success" | "error";
 
 interface AsyncState<T> {
   status: AsyncStatus;
@@ -10,19 +10,20 @@ interface AsyncState<T> {
   error: string | null;
 }
 
-const initial = <T,>(): AsyncState<T> => ({
-  status: "idle",
-  data: null,
-  error: null,
-});
-
-export function useIpcaMonthly() {
-  const [state, setState] = useState<AsyncState<SgsPoint[]>>(initial);
+/**
+ * Runs `load` once on mount. The state starts as "loading" (rather than being set
+ * to loading inside the effect), and is only updated from the promise callbacks.
+ */
+function useFetchOnce<T>(load: () => Promise<T>): AsyncState<T> {
+  const [state, setState] = useState<AsyncState<T>>({
+    status: "loading",
+    data: null,
+    error: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setState({ status: "loading", data: null, error: null });
-    fetchIpcaMonthly()
+    load()
       .then((data) => {
         if (cancelled) return;
         setState({ status: "success", data, error: null });
@@ -38,34 +39,15 @@ export function useIpcaMonthly() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [load]);
 
   return state;
 }
 
-export function useLatestSelic() {
-  const [state, setState] = useState<AsyncState<number>>(initial);
+export function useIpcaMonthly(): AsyncState<SgsPoint[]> {
+  return useFetchOnce(fetchIpcaMonthly);
+}
 
-  useEffect(() => {
-    let cancelled = false;
-    setState({ status: "loading", data: null, error: null });
-    fetchLatestSelicMeta()
-      .then((data) => {
-        if (cancelled) return;
-        setState({ status: "success", data, error: null });
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setState({
-          status: "error",
-          data: null,
-          error: err instanceof Error ? err.message : String(err),
-        });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return state;
+export function useLatestSelic(): AsyncState<number | null> {
+  return useFetchOnce(fetchLatestSelicMeta);
 }

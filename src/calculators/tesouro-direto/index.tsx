@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { MoneyInput } from "../../shared/components/MoneyInput";
 import { NumberInput } from "../../shared/components/NumberInput";
 import { Segmented } from "../../shared/components/Segmented";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import { useLatestSelic } from "../../shared/hooks/useBcbSeries";
 import { formatMoney, formatPct } from "../../shared/utils/format";
 import { calculateTesouro } from "./finance";
@@ -21,7 +21,7 @@ export function TesouroDiretoCalculator() {
   const [period, setPeriod] = useState(5);
   const [timeUnit, setTimeUnit] = useState<TimeUnit>("years");
 
-  const [selicPct, setSelicPct] = useState(DEFAULT_SELIC_PCT);
+  const [typedSelicPct, setSelicPct] = useState(DEFAULT_SELIC_PCT);
   const [selicTouched, setSelicTouched] = useState(false);
   const [selicSpread, setSelicSpread] = useState(0);
 
@@ -31,12 +31,12 @@ export function TesouroDiretoCalculator() {
   const [prefixedPct, setPrefixedPct] = useState(DEFAULT_PREFIXED_PCT);
   const [custodyFee, setCustodyFee] = useState(0.2);
 
-  useEffect(() => {
-    if (selicTouched) return;
-    if (selic.status === "success" && selic.data != null) {
-      setSelicPct(Number((selic.data * 100).toFixed(2)));
-    }
-  }, [selic.status, selic.data, selicTouched]);
+  const bcbSelicPct =
+    selic.status === "success" && selic.data != null
+      ? Number((selic.data * 100).toFixed(2))
+      : null;
+  // Follow the BCB value until the user types their own Selic.
+  const selicPct = !selicTouched && bcbSelicPct != null ? bcbSelicPct : typedSelicPct;
 
   const result = useMemo(
     () =>
@@ -69,11 +69,7 @@ export function TesouroDiretoCalculator() {
     setPeriod(5);
     setTimeUnit("years");
     setSelicTouched(false);
-    setSelicPct(
-      selic.status === "success" && selic.data != null
-        ? Number((selic.data * 100).toFixed(2))
-        : DEFAULT_SELIC_PCT,
-    );
+    setSelicPct(DEFAULT_SELIC_PCT);
     setSelicSpread(0);
     setIpcaPct(DEFAULT_IPCA_PCT);
     setIpcaSpread(DEFAULT_IPCA_SPREAD_PCT);

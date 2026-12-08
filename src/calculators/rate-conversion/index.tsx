@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { NumberInput } from "../../shared/components/NumberInput";
 import { Segmented } from "../../shared/components/Segmented";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import { useLatestSelic } from "../../shared/hooks/useBcbSeries";
 import { formatPct, formatNumber } from "../../shared/utils/format";
 import { convertRate } from "./finance";
@@ -15,17 +15,16 @@ export function RateConversionCalculator() {
 
   const [rate, setRate] = useState(100);
   const [unit, setUnit] = useState<RateUnit>("pctCdi");
-  const [cdiPct, setCdiPct] = useState(DEFAULT_CDI_ANNUAL_PCT);
+  const [typedCdiPct, setCdiPct] = useState(DEFAULT_CDI_ANNUAL_PCT);
   const [cdiTouched, setCdiTouched] = useState(false);
 
-  useEffect(() => {
-    if (cdiTouched) return;
-    if (selic.status === "success" && selic.data != null) {
-      // Selic meta is published as % a.a.; treat ~Selic-0.10pp as the CDI proxy.
-      const cdi = selic.data * 100 - 0.1;
-      setCdiPct(Number(cdi.toFixed(2)));
-    }
-  }, [selic.status, selic.data, cdiTouched]);
+  // Selic meta is published as % a.a.; treat ~Selic-0.10pp as the CDI proxy.
+  const bcbCdiPct =
+    selic.status === "success" && selic.data != null
+      ? Number((selic.data * 100 - 0.1).toFixed(2))
+      : null;
+  // Follow the BCB value until the user types their own CDI.
+  const cdiPct = !cdiTouched && bcbCdiPct != null ? bcbCdiPct : typedCdiPct;
 
   const result = useMemo(
     () => convertRate({ rate, unit, cdiAnnual: cdiPct / 100 }),
@@ -36,11 +35,7 @@ export function RateConversionCalculator() {
     setRate(100);
     setUnit("pctCdi");
     setCdiTouched(false);
-    if (selic.status === "success" && selic.data != null) {
-      setCdiPct(Number((selic.data * 100 - 0.1).toFixed(2)));
-    } else {
-      setCdiPct(DEFAULT_CDI_ANNUAL_PCT);
-    }
+    setCdiPct(DEFAULT_CDI_ANNUAL_PCT);
   };
 
   const cdiBadge = selic.status === "loading"

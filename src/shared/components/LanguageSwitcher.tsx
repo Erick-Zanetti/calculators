@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useI18n } from "../i18n/I18nProvider";
+import { useI18n } from "../i18n/useI18n";
 import { LOCALE_FLAGS, LOCALE_NAMES, SUPPORTED_LOCALES } from "../i18n/locales";
 
 export function LanguageSwitcher() {

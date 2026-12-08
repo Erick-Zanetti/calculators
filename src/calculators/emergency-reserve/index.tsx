@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { MoneyInput } from "../../shared/components/MoneyInput";
 import { NumberInput } from "../../shared/components/NumberInput";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import { formatMoney } from "../../shared/utils/format";
 import { calculateReserve } from "./finance";
 

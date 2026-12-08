@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import type { CalcResult, MonthRow } from "./finance";
 import { formatMoney } from "./finance";
 
@@ -46,11 +46,10 @@ function sampleRows(rows: MonthRow[], suffix: { year: string; month: string }, m
 
 export function GrowthChart({ result }: GrowthChartProps) {
   const { t, locale } = useI18n();
-  const axisSuffix = locale === "pt-BR" ? { year: "a", month: "m" } : { year: "y", month: "m" };
-  const pts = useMemo(
-    () => sampleRows(result.rows, axisSuffix),
-    [result.rows, axisSuffix.year, axisSuffix.month],
-  );
+  const pts = useMemo(() => {
+    const axisSuffix = locale === "pt-BR" ? { year: "a", month: "m" } : { year: "y", month: "m" };
+    return sampleRows(result.rows, axisSuffix);
+  }, [result.rows, locale]);
   const [hover, setHover] = useState<number | null>(null);
 
   if (pts.length === 0) {

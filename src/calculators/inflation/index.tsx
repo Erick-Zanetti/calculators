@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { MoneyInput } from "../../shared/components/MoneyInput";
-import { useI18n } from "../../shared/i18n/I18nProvider";
+import { useI18n } from "../../shared/i18n/useI18n";
 import { useIpcaMonthly } from "../../shared/hooks/useBcbSeries";
 import { formatMoney, formatPct } from "../../shared/utils/format";
 import {
@@ -14,8 +14,10 @@ export function InflationCalculator() {
   const ipca = useIpcaMonthly();
 
   const [amount, setAmount] = useState(1000);
-  const [start, setStart] = useState<string>("");
-  const [end, setEnd] = useState<string>("");
+  // Empty until the user picks a month; until then the range defaults to the
+  // last five years of the IPCA series (derived below once it has loaded).
+  const [pickedStart, setStart] = useState<string>("");
+  const [pickedEnd, setEnd] = useState<string>("");
 
   const latestMonth = ipca.data && ipca.data.length > 0
     ? ipca.data[ipca.data.length - 1].date.slice(0, 7)
@@ -26,12 +28,8 @@ export function InflationCalculator() {
     [latestMonth],
   );
 
-  useEffect(() => {
-    if (start && end) return;
-    if (!latestMonth) return;
-    if (!start) setStart(defaultStart(latestMonth));
-    if (!end) setEnd(latestMonth);
-  }, [latestMonth, start, end]);
+  const start = pickedStart || (latestMonth ? defaultStart(latestMonth) : "");
+  const end = pickedEnd || (latestMonth ?? "");
 
   const outcome = useMemo(() => {
     if (!ipca.data) return null;

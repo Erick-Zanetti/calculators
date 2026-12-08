@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { calculators, findCalculator } from "./calculators/registry";
-import { I18nProvider, useI18n } from "./shared/i18n/I18nProvider";
+import { I18nProvider } from "./shared/i18n/I18nProvider";
+import { useI18n } from "./shared/i18n/useI18n";
 import { LanguageSwitcher } from "./shared/components/LanguageSwitcher";
 import { useHashRoute } from "./shared/hooks/useHashRoute";
 
